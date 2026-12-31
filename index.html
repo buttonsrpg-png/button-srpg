@@ -1,224 +1,984 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>button-srpg | Google Drive 연동</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0f111a;
-      --card: #191c2b;
-      --border: #2c3149;
-      --text: #eef1f7;
-      --muted: #98a2bd;
-      --accent: #4f8cff;
-      --accent-hover: #3b78eb;
-      --ok: #2ecc71;
-      --err: #ff6b6b;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 32px 16px;
-    }
-    .wrap {
-      width: 100%;
-      max-width: 680px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-    h1 { margin: 0 0 8px; font-size: 1.4rem; }
-    p { margin: 0 0 12px; color: var(--muted); line-height: 1.5; font-size: 0.95rem; }
-    .meta {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.82rem;
-      color: var(--muted);
-      word-break: break-all;
-    }
-    .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-    button {
-      border: 0;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      background: var(--accent);
-      color: #fff;
-    }
-    button:hover:not(:disabled) { background: var(--accent-hover); }
-    button.secondary { background: #2c3149; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    #status { font-weight: 600; font-size: 0.95rem; }
-    .ok { color: var(--ok); }
-    .err { color: var(--err); }
-    ul { margin: 10px 0 0; padding-left: 18px; }
-    li { margin: 6px 0; font-size: 0.9rem; color: var(--text); }
-    pre {
-      background: #0b0d14;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      overflow-x: auto;
-      font-size: 0.82rem;
-      color: #cdd6f4;
-      margin: 10px 0 0;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>국제시장 4평 단추전기 v2.6 - GitHub &amp; Google Drive</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root {
+    --bg:#15100d; --panel:rgba(38,29,24,0.88); --panel-solid:#261d18; --panel-light:rgba(59,47,39,0.92);
+    --wood:#6b482c; --gold:#eab308; --cream:#f7eedc; --muted:#c2b09e; --ally:#3b82f6; --enemy:#ef4444; --heal:#22c55e;
+  }
+  * { box-sizing:border-box; user-select:none; }
+  body { margin:0; font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif; background:var(--bg); color:var(--cream); min-height:100vh; display:flex; flex-direction:column; align-items:center; position:relative; overflow-x:hidden; }
+  #bg-silhouette { position:fixed; inset:0; z-index:0; pointer-events:none; transition:background 0.6s ease; }
+  #bg-silhouette svg { width:100%; height:100%; display:block; }
+  header, main { position:relative; z-index:1; }
+  header { width:100%; max-width:1140px; padding:10px 18px; display:flex; justify-content:space-between; align-items:center; background:var(--panel); backdrop-filter:blur(4px); border-bottom:3px solid var(--wood); flex-wrap:wrap; gap:8px; }
+  .title-area h1 { margin:0; font-size:19px; color:var(--gold); }
+  .title-area small { color:var(--muted); font-size:12px; }
+  .top-stats { display:flex; gap:7px; align-items:center; font-weight:bold; flex-wrap:wrap; }
+  .pill { background:var(--panel-light); border:1px solid var(--wood); padding:5px 11px; border-radius:20px; font-size:13px; }
+  button { cursor:pointer; border:none; border-radius:6px; padding:7px 11px; font-weight:bold; font-family:inherit; font-size:12.5px; transition:transform .1s,opacity .15s; }
+  button:hover:not(:disabled) { transform:translateY(-1px); filter:brightness(1.1); }
+  button:disabled { opacity:0.42; cursor:not-allowed; }
+  .btn-gold { background:var(--gold); color:#24180c; }
+  .btn-blue { background:var(--ally); color:#fff; }
+  .btn-red { background:var(--enemy); color:#fff; }
+  .btn-green { background:var(--heal); color:#052e16; }
+  .btn-dark { background:var(--panel-light); color:var(--cream); border:1px solid #634d3b; }
+  main { width:100%; max-width:1140px; padding:14px; flex:1; }
+  .corridor-banner { display:grid; grid-template-columns:1fr 1.4fr 1.4fr; background:linear-gradient(90deg,rgba(45,35,28,.9),rgba(61,45,34,.9),rgba(30,22,19,.9)); border:2px solid var(--wood); border-radius:10px; padding:8px 14px; margin-bottom:12px; font-size:12px; align-items:center; gap:10px; }
+  .corridor-step { display:flex; align-items:center; gap:8px; padding:5px 9px; background:rgba(0,0,0,.32); border-radius:6px; border-left:3px solid var(--gold); }
+  .sns-badge { background:linear-gradient(90deg,rgba(190,24,93,.85),rgba(124,58,237,.85)); border-left-color:#f472b6; color:#fff; }
+  .shop-corridor { display:grid; grid-template-columns:280px 1fr 295px; gap:12px; background:var(--panel); backdrop-filter:blur(4px); border:3px solid var(--wood); border-radius:12px; padding:12px; min-height:540px; }
+  .shop-zone { background:rgba(18,13,10,.62); border:1px solid #533e2e; border-radius:10px; padding:11px; display:flex; flex-direction:column; gap:8px; }
+  .zone-title { font-size:13px; color:var(--gold); border-bottom:1px dashed #6b523d; padding-bottom:5px; font-weight:bold; display:flex; justify-content:space-between; align-items:center; }
+  .stage-card { background:var(--panel-light); border:2px solid #574435; border-radius:8px; padding:8px; cursor:pointer; }
+  .stage-card.selected { border-color:var(--gold); background:rgba(74,57,45,.95); }
+  .stage-card.locked { opacity:.45; cursor:not-allowed; }
+  .stage-card h4 { margin:0 0 2px; font-size:12.5px; }
+  .stage-card p { margin:0; font-size:11px; color:var(--muted); }
+  .hero-tabs { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; max-height:195px; overflow-y:auto; padding-right:2px; }
+  .hero-tab { background:var(--panel-light); border:2px solid #574435; border-radius:8px; padding:6px 8px; text-align:left; color:var(--cream); display:flex; align-items:center; gap:7px; position:relative; }
+  .hero-tab.active { border-color:var(--gold); background:#4b3a2e; }
+  .hero-tab.locked-hero { opacity:.4; cursor:not-allowed; }
+  .party-badge { position:absolute; top:3px; right:4px; font-size:9px; background:var(--ally); color:#fff; padding:1px 4px; border-radius:4px; }
+  .stat-box { background:rgba(25,19,15,.85); border-radius:8px; padding:9px; font-size:12px; line-height:1.5; }
+  .equip-row { display:flex; flex-direction:column; gap:5px; }
+  .equip-row select, input[type="text"] { background:#1d1612; color:var(--cream); border:1px solid #6b523d; padding:7px; border-radius:6px; font-family:inherit; font-size:12px; width:100%; }
+  .market-item { display:flex; justify-content:space-between; align-items:center; background:var(--panel-light); padding:7px; border-radius:6px; font-size:12px; gap:6px; }
+  .gacha-box { background:linear-gradient(135deg,rgba(60,43,30,.9),rgba(43,31,23,.9)); border:2px solid var(--gold); border-radius:8px; padding:9px; text-align:center; }
+  .battle-layout { display:grid; grid-template-columns:1fr 315px; gap:14px; }
+  .board-wrap { background:var(--panel); backdrop-filter:blur(4px); border:3px solid var(--wood); border-radius:12px; padding:12px; display:flex; flex-direction:column; align-items:center; gap:9px; }
+  .battle-topbar { width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .combo-bar-wrap { flex:1; min-width:160px; background:#1a1411; border:1px solid #6b523d; border-radius:12px; height:22px; position:relative; overflow:hidden; }
+  .combo-bar-fill { height:100%; background:linear-gradient(90deg,#f59e0b,#fde047); transition:width .3s; }
+  .combo-bar-text { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:bold; color:#fff; text-shadow:0 1px 2px #000; }
+  .grid-container { position:relative; display:inline-block; }
+  .grid { display:grid; grid-template-columns:repeat(8,66px); grid-template-rows:repeat(6,66px); gap:4px; background-color:#19221d; background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px); background-size:14px 14px; padding:9px; border-radius:8px; border:2px dashed #5d7263; box-shadow:inset 0 0 24px rgba(0,0,0,.6); }
+  .float-layer { position:absolute; inset:9px; pointer-events:none; overflow:hidden; }
+  @keyframes floatUp { 0%{opacity:1;transform:translate(-50%,0) scale(1);} 40%{opacity:1;transform:translate(-50%,-18px) scale(1.15);} 100%{opacity:0;transform:translate(-50%,-34px) scale(.95);} }
+  .float-text { position:absolute; font-weight:900; font-size:15px; text-shadow:0 2px 3px #000,-1px -1px 0 #000,1px -1px 0 #000; animation:floatUp .85s ease-out forwards; white-space:nowrap; }
+  .tile { width:66px; height:66px; border-radius:6px; position:relative; display:flex; align-items:center; justify-content:center; background:rgba(53,44,37,.86); border:1px solid rgba(110,92,74,.45); cursor:pointer; }
+  .tile:hover { filter:brightness(1.12); }
+  .tile.wall { background:rgba(24,19,16,.92); border-color:#2f251e; cursor:default; }
+  .tile.cushion { background:rgba(68,38,52,.9); border-color:#9d4e70; }
+  .tile.fabric { background:rgba(36,58,49,.9); border-color:#4d836b; }
+  .tile.move-hl { box-shadow:inset 0 0 0 3px #60a5fa; background:rgba(59,130,246,.34); }
+  .tile.atk-hl { box-shadow:inset 0 0 0 3px #f87171; background:rgba(239,68,68,.36); }
+  .tile.heal-hl { box-shadow:inset 0 0 0 3px #4ade80; background:rgba(34,197,94,.32); }
+  .tile.combo-hl { box-shadow:inset 0 0 0 3px #fde047; background:rgba(234,179,8,.38); }
+  .terrain-badge { position:absolute; top:2px; left:3px; font-size:11px; opacity:.9; }
+  .unit { width:54px; height:54px; border-radius:10px; display:flex; align-items:center; justify-content:center; position:relative; border:2px solid #fff; box-shadow:0 3px 6px rgba(0,0,0,.6); }
+  .unit.ally { background:radial-gradient(circle,#2563eb,#1e3a8a); border-color:#bfdbfe; }
+  .unit.enemy { background:radial-gradient(circle,#dc2626,#7f1d1d); border-color:#fecaca; }
+  .unit.acted { filter:grayscale(.75) brightness(.7); }
+  .unit.selected-unit { box-shadow:0 0 0 3px var(--gold),0 4px 10px rgba(0,0,0,.85); transform:scale(1.06); }
+  .unit.active-enemy { box-shadow:0 0 0 3px #fb923c,0 0 12px #fb923c; transform:scale(1.08); }
+  .hp-mini { position:absolute; bottom:-5px; width:46px; height:6px; background:#111; border-radius:3px; overflow:hidden; border:1px solid #000; }
+  .hp-mini > div { height:100%; background:#22c55e; }
+  .unit.enemy .hp-mini > div { background:#f87171; }
+  .side-panel { background:var(--panel); backdrop-filter:blur(4px); border:3px solid var(--wood); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:9px; }
+  .action-buttons { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .log-box { background:rgba(20,15,12,.88); border:1px solid #4d3b2d; border-radius:8px; padding:8px; height:175px; overflow-y:auto; font-size:12px; line-height:1.5; }
+  .log-box div { margin-bottom:4px; }
+  .hidden { display:none !important; }
+  .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.75); display:flex; align-items:center; justify-content:center; z-index:60; padding:16px; }
+  .modal { background:var(--panel-solid); border:3px solid var(--gold); border-radius:12px; padding:20px; max-width:540px; width:100%; }
+  .dialogue-box { display:flex; gap:14px; align-items:center; background:#1c1512; padding:14px; border-radius:10px; border:1px solid #5e4736; margin-bottom:12px; }
+  .codex-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; max-height:330px; overflow-y:auto; margin:10px 0; }
+  .codex-card { background:var(--panel-light); border:1px solid #634d3b; border-radius:8px; padding:8px; display:flex; gap:8px; align-items:center; font-size:11px; }
+  .warn-box { background:rgba(239,68,68,.16); border:1px solid #ef4444; border-radius:6px; padding:8px; font-size:11.5px; color:#fecaca; margin-bottom:10px; line-height:1.45; }
+  .info-box { background:rgba(59,130,246,.14); border:1px solid #3b82f6; border-radius:6px; padding:8px; font-size:11.5px; color:#bfdbfe; margin-bottom:10px; line-height:1.45; }
+  @media (max-width:980px) {
+    .corridor-banner,.shop-corridor,.battle-layout { grid-template-columns:1fr; }
+    .grid { grid-template-columns:repeat(8,42px); grid-template-rows:repeat(6,42px); }
+    .tile { width:42px; height:42px; } .unit { width:35px; height:35px; } .hp-mini { width:30px; }
+  }
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <h1>button-srpg · Google Drive 연동</h1>
-      <p>Google Cloud Console(<code>buttonsrpg-drive</code>) 웹 OAuth 클라이언트로 Google Drive API 연결을 테스트하는 페이지입니다.</p>
-      <div class="meta">Origin: https://buttonsrpg-png.github.io</div>
-      <div class="meta">Client ID: 333612589126-24clkban4rkied4tlfu4gs7bn2cjljbm.apps.googleusercontent.com</div>
-      <div class="btns">
-        <button id="btn-auth">Google Drive 연결</button>
-        <button id="btn-list" class="secondary" disabled>파일 목록 불러오기</button>
-        <button id="btn-save" class="secondary" disabled>테스트 파일 저장</button>
+<div id="bg-silhouette" aria-hidden="true"></div>
+<header>
+  <div class="title-area">
+    <h1>🧵 국제시장 4평 단추전기 <span style="font-size:12px;color:#38bdf8;">v2.6</span></h1>
+    <small>부산 국제시장 레트로 단추 커스텀 &amp; 구글 드라이브 연동 SRPG</small>
+  </div>
+  <div class="top-stats">
+    <div class="pill">🪙 코인: <span id="gold-display">150</span></div>
+    <div class="pill">🏆 핫플: <span id="clear-display">0</span>/4</div>
+    <button class="btn-blue" id="btn-drive">☁️ 드라이브 연동</button>
+    <button class="btn-dark" id="btn-sfx">🔊 효과음 ON</button>
+    <button class="btn-dark" id="btn-codex">📖 도감</button>
+    <button class="btn-dark" id="btn-reset">🔄 초기화</button>
+  </div>
+</header>
+
+<main>
+  <div id="corridor-banner" class="corridor-banner">
+    <div class="corridor-step">🚪 <b>4평 좁은 입구:</b>&nbsp;20대 빈티지러 &amp; 관광객 단골 성지</div>
+    <div class="corridor-step">🗄️ <b>길다란 단추 벽면:</b>&nbsp;커스텀 키링·자켓 리폼 단추 영입소</div>
+    <div class="corridor-step sns-badge" id="sns-review">📱 <b>실시간 후기:</b>&nbsp;Loading...</div>
+  </div>
+
+  <section id="shop-screen" class="shop-corridor">
+    <div class="shop-zone">
+      <div class="zone-title"><span>🚪 입구: 손님 커스텀 의뢰</span></div>
+      <div id="stage-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div class="stat-box" id="stage-quest-box"></div>
+      <div class="stat-box" id="party-summary" style="color:#93c5fd;"></div>
+      <button class="btn-gold" id="btn-deploy" style="margin-top:auto;padding:11px;">⚔️ 안쪽 커튼 열고 출격!</button>
+    </div>
+
+    <div class="shop-zone">
+      <div class="zone-title">
+        <span>🗄️ 중앙 서랍: 무장 편성 &amp; 재봉 개조</span>
+        <button class="btn-blue" id="btn-toggle-party" style="padding:3px 8px;font-size:11px;">출격 편성</button>
+      </div>
+      <div class="hero-tabs" id="hero-tabs"></div>
+      <div class="stat-box" id="hero-detail"></div>
+      <div class="equip-row">
+        <label style="font-size:11px;color:var(--gold);">🧵 실 파츠 (공격/치명/MP)</label>
+        <select id="select-thread"></select>
+        <label style="font-size:11px;color:var(--gold);">🧶 천 조각 파츠 (체력/방어/기동)</label>
+        <select id="select-fabric"></select>
       </div>
     </div>
 
-    <div class="card">
-      <div id="status">상태: 연결 대기 중</div>
-      <ul id="file-list"></ul>
-      <pre id="log">로그가 여기에 표시됩니다.</pre>
+    <div class="shop-zone">
+      <div class="zone-title"><span>✨ 비밀 서랍 &amp; 커스텀 재료</span></div>
+      <div class="gacha-box">
+        <div style="font-size:12px;color:var(--gold);font-weight:bold;">🎁 빈티지 단추 상자 언박싱</div>
+        <div style="font-size:11px;color:var(--muted);margin:4px 0;">레어 단추 영입 (중복 시 ★단련 강화!)</div>
+        <button class="btn-gold" id="btn-gacha" style="width:100%;">언박싱하기 (🪙 80)</button>
+        <div id="gacha-result" style="font-size:11px;margin-top:5px;min-height:16px;"></div>
+      </div>
+      <div id="market-list" style="display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:270px;"></div>
+    </div>
+  </section>
+
+  <section id="battle-screen" class="battle-layout hidden">
+    <div class="board-wrap">
+      <div class="battle-topbar">
+        <div id="turn-badge" class="pill">턴 1 - 아군 차례</div>
+        <div class="combo-bar-wrap">
+          <div class="combo-bar-fill" id="combo-fill" style="width:0%"></div>
+          <div class="combo-bar-text">✨ 합체 게이지: <span id="combo-text">0</span>%</div>
+        </div>
+        <button class="btn-dark" id="btn-end-turn">턴 종료 ⏭️</button>
+        <button class="btn-dark" id="btn-retreat">가게로 귀환</button>
+      </div>
+      <div class="grid-container">
+        <div class="grid" id="battle-grid"></div>
+        <div class="float-layer" id="float-layer"></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);">파란 칸: 이동 | 빨간 칸: 공격 | 초록 칸: 회복/지원 | 노란 칸: 합체기 | 📍바늘쿠션(HP+8) 🧻원단더미(방어+2)</div>
+    </div>
+    <div class="side-panel">
+      <div class="zone-title"><span>🎯 선택 유닛 정보</span></div>
+      <div class="stat-box" id="unit-info-box">유닛을 클릭해 주세요.</div>
+      <div class="action-buttons" id="action-buttons"></div>
+      <div class="zone-title"><span>📜 전투 기록</span></div>
+      <div class="log-box" id="battle-log"></div>
+    </div>
+  </section>
+</main>
+
+<div id="drive-modal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h2 style="margin:0 0 10px;color:var(--gold);font-size:18px;">☁️ 구글 드라이브 세이브 (buttonsrpg@gmail.com)</h2>
+    <div id="drive-file-warn" class="warn-box hidden">
+      ⚠️ 로컬 파일(<code>file://</code>)에서는 구글 로그인이 차단됩니다.<br>
+      GitHub Pages(<code>https://buttonsrpg-png.github.io/button-srpg/</code>) 또는 <code>http://localhost:8000</code>에서 열어주세요.
+    </div>
+    <div class="info-box">
+      ✅ 웹용 Client ID (<b>buttonsrpg-drive-web</b>) &amp; <code>https://buttonsrpg-png.github.io</code> 설정 완료!
+    </div>
+    <div class="stat-box" style="margin-bottom:10px;">
+      <div style="margin-bottom:6px;"><b>연결 상태:</b> <span id="drive-status" style="color:#fca5a5;">미연결</span></div>
+      <label style="font-size:11px;color:var(--gold);">OAuth 클라이언트 ID (웹 애플리케이션용)</label>
+      <div style="display:flex;gap:6px;margin-top:4px;">
+        <input type="text" id="drive-client-id" />
+        <button class="btn-dark" id="btn-save-cid" style="white-space:nowrap;">ID 저장</button>
+      </div>
+      <div id="drive-msg" style="font-size:11.5px;color:#93c5fd;margin-top:6px;min-height:16px;"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:12px;">
+      <button class="btn-blue" id="btn-drive-auth">🔑 구글 로그인</button>
+      <button class="btn-gold" id="btn-drive-save" disabled>☁️ 드라이브 저장</button>
+      <button class="btn-green" id="btn-drive-load" disabled>📥 불러오기</button>
+    </div>
+    <div class="stat-box" style="margin-bottom:12px;">
+      <div style="font-size:12px;color:var(--gold);font-weight:bold;margin-bottom:6px;">💾 로컬 파일 백업 (오프라인용)</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-dark" id="btn-export-json" style="flex:1;">파일(.json) 내보내기</button>
+        <button class="btn-dark" id="btn-import-json" style="flex:1;">파일 불러오기</button>
+        <input type="file" id="import-file-input" accept=".json" class="hidden" />
+      </div>
+    </div>
+    <div style="text-align:right;"><button class="btn-dark" id="drive-close">닫기</button></div>
+  </div>
+</div>
+
+<div id="dialogue-modal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="dialogue-box">
+      <div id="dlg-portrait" style="flex-shrink:0;"></div>
+      <div><div id="dlg-speaker" style="color:var(--gold);font-weight:bold;font-size:14px;margin-bottom:4px;"></div><div id="dlg-text" style="font-size:13px;line-height:1.55;"></div></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn-dark" id="dlg-skip">건너뛰기</button>
+      <button class="btn-gold" id="dlg-next">다음 ▶</button>
     </div>
   </div>
+</div>
 
-  <script>
-    const CLIENT_ID = "333612589126-24clkban4rkied4tlfu4gs7bn2cjljbm.apps.googleusercontent.com";
-    const SCOPES = "https://www.googleapis.com/auth/drive.file";
+<div id="codex-modal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:660px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="margin:0;color:var(--gold);font-size:18px;">📖 국제시장 단추 도감</h2>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-blue" id="codex-tab-ally" style="font-size:12px;">아군 단추</button>
+        <button class="btn-red" id="codex-tab-enemy" style="font-size:12px;">적군 도감</button>
+      </div>
+    </div>
+    <div class="codex-grid" id="codex-grid"></div>
+    <div style="text-align:right;"><button class="btn-gold" id="codex-close">닫기</button></div>
+  </div>
+</div>
 
-    let accessToken = null;
-    let tokenClient = null;
+<div id="result-modal" class="modal-backdrop hidden">
+  <div class="modal" style="text-align:center;">
+    <h2 id="modal-title" style="color:var(--gold);margin-top:0;">승리!</h2>
+    <p id="modal-desc" style="font-size:13px;line-height:1.6;"></p>
+    <button class="btn-gold" id="modal-ok">단추 샵으로 돌아가기</button>
+  </div>
+</div>
 
-    const statusEl = document.getElementById("status");
-    const logEl = document.getElementById("log");
-    const listEl = document.getElementById("file-list");
-    const btnAuth = document.getElementById("btn-auth");
-    const btnList = document.getElementById("btn-list");
-    const btnSave = document.getElementById("btn-save");
+<script>
+const WEB_CLIENT_ID = '333612589126-24clkban4rkied4tlfu4gs7bn2cjljbm.apps.googleusercontent.com';
+const OLD_DESKTOP_ID = '333612589126-eibn2ab4cmstt3p1f8n7r8kkfik2fq7v.apps.googleusercontent.com';
+const DRIVE_HINT_EMAIL = 'buttonsrpg@gmail.com';
+const DRIVE_FILENAME = 'gukje_button_srpg_save.json';
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+let driveAccessToken = null, driveTokenClient = null;
 
-    function setStatus(msg, cls = "") {
-      statusEl.textContent = "상태: " + msg;
-      statusEl.className = cls;
-    }
-
-    function log(data) {
-      logEl.textContent = typeof data === "string" ? data : JSON.stringify(data, null, 2);
-    }
-
-    function initTokenClient() {
-      if (!window.google || !google.accounts || !google.accounts.oauth2) {
-        setStatus("Google Identity Services 로드 대기 중...", "");
-        return null;
-      }
-      if (!tokenClient) {
-        tokenClient = google.accounts.oauth2.initTokenClient({
-          client_id: CLIENT_ID,
-          scope: SCOPES,
-          callback: (resp) => {
-            if (resp.error) {
-              setStatus("인증 실패: " + resp.error, "err");
-              log(resp);
-              return;
-            }
-            accessToken = resp.access_token;
-            btnList.disabled = false;
-            btnSave.disabled = false;
-            setStatus("Google Drive 연결 완료", "ok");
-            log({ connected: true, scope: resp.scope, expires_in: resp.expires_in });
-          },
-        });
-      }
-      return tokenClient;
-    }
-
-    btnAuth.addEventListener("click", () => {
-      const client = initTokenClient();
-      if (!client) {
-        log("잠시 후 다시 클릭해 주세요. Google 로그인 스크립트를 불러오는 중입니다.");
-        return;
-      }
-      client.requestAccessToken({ prompt: "consent" });
-    });
-
-    btnList.addEventListener("click", async () => {
-      if (!accessToken) return;
-      try {
-        const res = await fetch(
-          "https://www.googleapis.com/drive/v3/files?pageSize=20&fields=files(id,name,mimeType,modifiedTime)",
-          { headers: { Authorization: "Bearer " + accessToken } }
-        );
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || res.statusText);
-        listEl.innerHTML = "";
-        const files = data.files || [];
-        if (!files.length) {
-          const li = document.createElement("li");
-          li.textContent = "이 앱으로 생성된 Drive 파일이 아직 없습니다.";
-          listEl.appendChild(li);
-        } else {
-          for (const f of files) {
-            const li = document.createElement("li");
-            li.textContent = `${f.name} (${f.id})`;
-            listEl.appendChild(li);
-          }
-        }
-        log(data);
-      } catch (err) {
-        setStatus("목록 조회 오류", "err");
-        log(err.message);
+if (localStorage.getItem('gukje_gdrive_client_id') === OLD_DESKTOP_ID) {
+  localStorage.setItem('gukje_gdrive_client_id', WEB_CLIENT_ID);
+}
+function getClientId() { return localStorage.getItem('gukje_gdrive_client_id') || WEB_CLIENT_ID; }
+function setDriveMsg(t, c = '#93c5fd') { const el = document.getElementById('drive-msg'); el.style.color = c; el.textContent = t; }
+function updateDriveUI() {
+  document.getElementById('drive-file-warn').classList.toggle('hidden', location.protocol !== 'file:');
+  const inp = document.getElementById('drive-client-id');
+  if (!inp.value) inp.value = getClientId();
+  const ok = Boolean(driveAccessToken);
+  const st = document.getElementById('drive-status');
+  st.textContent = ok ? `연결됨 (${DRIVE_HINT_EMAIL} 드라이브 준비)` : '미연결';
+  st.style.color = ok ? '#4ade80' : '#fca5a5';
+  document.getElementById('btn-drive-save').disabled = !ok;
+  document.getElementById('btn-drive-load').disabled = !ok;
+}
+document.getElementById('btn-drive').onclick = () => { updateDriveUI(); document.getElementById('drive-modal').classList.remove('hidden'); };
+document.getElementById('drive-close').onclick = () => document.getElementById('drive-modal').classList.add('hidden');
+document.getElementById('btn-save-cid').onclick = () => {
+  const v = document.getElementById('drive-client-id').value.trim();
+  if (v) localStorage.setItem('gukje_gdrive_client_id', v); else localStorage.removeItem('gukje_gdrive_client_id');
+  driveAccessToken = null; driveTokenClient = null; updateDriveUI();
+  setDriveMsg('Client ID가 저장되었습니다. [구글 로그인]을 눌러주세요.', '#fde047');
+};
+document.getElementById('btn-drive-auth').onclick = () => {
+  if (location.protocol === 'file:') { setDriveMsg('file:// 환경에서는 차단됩니다. GitHub Pages 또는 localhost로 열어주세요.', '#f87171'); return; }
+  const cid = document.getElementById('drive-client-id').value.trim() || getClientId();
+  if (!cid) { setDriveMsg('Client ID를 입력해 주세요.', '#f87171'); return; }
+  localStorage.setItem('gukje_gdrive_client_id', cid);
+  if (!window.google || !google.accounts || !google.accounts.oauth2) { setDriveMsg('Google 로그인 스크립트를 불러오지 못했습니다. 새로고침 후 다시 시도하세요.', '#f87171'); return; }
+  try {
+    driveTokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: cid, scope: DRIVE_SCOPE, login_hint: DRIVE_HINT_EMAIL,
+      callback: (r) => {
+        if (r.error) { setDriveMsg(`로그인 오류: ${r.error}`, '#f87171'); return; }
+        driveAccessToken = r.access_token; updateDriveUI();
+        setDriveMsg('✅ 구글 드라이브 연결 성공! 저장 또는 불러오기를 진행하세요.', '#4ade80');
       }
     });
+    driveTokenClient.requestAccessToken({ prompt: 'consent' });
+  } catch (e) { setDriveMsg(`초기화 오류: ${e.message}`, '#f87171'); }
+};
+async function findDriveSaveFile() {
+  const q = encodeURIComponent(`name='${DRIVE_FILENAME}' and trashed=false`);
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, { headers: { Authorization: `Bearer ${driveAccessToken}` } });
+  if (!res.ok) throw new Error(`조회 실패 (${res.status})`);
+  const d = await res.json();
+  return (d.files && d.files.length) ? d.files[0] : null;
+}
+document.getElementById('btn-drive-save').onclick = async () => {
+  if (!driveAccessToken) return;
+  try {
+    setDriveMsg('구글 드라이브에 저장 중...', '#fde047');
+    const ex = await findDriveSaveFile();
+    const payload = JSON.stringify({ ...state, savedAt: new Date().toISOString() }, null, 2);
+    if (ex) {
+      const r = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${ex.id}?uploadType=media`, {
+        method: 'PATCH', headers: { Authorization: `Bearer ${driveAccessToken}`, 'Content-Type': 'application/json' }, body: payload
+      });
+      if (!r.ok) throw new Error(`업데이트 실패 (${r.status})`);
+    } else {
+      const b = '-------btnSrpgBoundary';
+      const body = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: DRIVE_FILENAME, mimeType: 'application/json' })}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${payload}\r\n--${b}--`;
+      const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+        method: 'POST', headers: { Authorization: `Bearer ${driveAccessToken}`, 'Content-Type': `multipart/related; boundary="${b}"` }, body
+      });
+      if (!r.ok) throw new Error(`생성 실패 (${r.status})`);
+    }
+    playSfx('win'); setDriveMsg(`✅ 구글 드라이브에 [${DRIVE_FILENAME}] 저장 완료!`, '#4ade80');
+  } catch (e) { setDriveMsg(`저장 실패: ${e.message}`, '#f87171'); }
+};
+document.getElementById('btn-drive-load').onclick = async () => {
+  if (!driveAccessToken) return;
+  try {
+    setDriveMsg('구글 드라이브에서 세이브 찾는 중...', '#fde047');
+    const ex = await findDriveSaveFile();
+    if (!ex) { setDriveMsg('드라이브에 저장된 세이브 파일이 없습니다.', '#f87171'); return; }
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files/${ex.id}?alt=media`, { headers: { Authorization: `Bearer ${driveAccessToken}` } });
+    if (!r.ok) throw new Error(`다운로드 실패 (${r.status})`);
+    const loaded = await r.json();
+    if (!loaded.heroes || !loaded.party) throw new Error('세이브 형식 오류');
+    state = loaded; saveState(); playSfx('heal');
+    if (battle) exitToShop(); else renderShop();
+    setDriveMsg('✅ 구글 드라이브 세이브 불러오기 완료!', '#4ade80');
+  } catch (e) { setDriveMsg(`불러오기 실패: ${e.message}`, '#f87171'); }
+};
+document.getElementById('btn-export-json').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+  a.download = DRIVE_FILENAME; a.click(); URL.revokeObjectURL(a.href);
+  setDriveMsg('💾 세이브 파일(.json)이 다운로드되었습니다.', '#4ade80');
+};
+document.getElementById('btn-import-json').onclick = () => document.getElementById('import-file-input').click();
+document.getElementById('import-file-input').onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result); if (!d.heroes || !d.party) throw 0;
+      state = d; saveState(); if (battle) exitToShop(); else renderShop(); playSfx('heal');
+      setDriveMsg('📂 로컬 세이브 불러오기 성공!', '#4ade80');
+    } catch { setDriveMsg('올바른 세이브 파일이 아닙니다.', '#f87171'); }
+  };
+  rd.readAsText(f); e.target.value = '';
+};
 
-    btnSave.addEventListener("click", async () => {
-      if (!accessToken) return;
-      try {
-        const metadata = { name: "buttonsrpg_test.json", mimeType: "application/json" };
-        const content = JSON.stringify({ app: "button-srpg", savedAt: new Date().toISOString() }, null, 2);
-        const boundary = "buttonsrpg_boundary_" + Date.now();
-        const body =
-          `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` +
-          `${JSON.stringify(metadata)}\r\n` +
-          `--${boundary}\r\nContent-Type: application/json\r\n\r\n` +
-          `${content}\r\n--${boundary}--`;
+function updateBackground(scene) {
+  const el = document.getElementById('bg-silhouette');
+  if (scene === 'shop') {
+    el.style.background = 'radial-gradient(circle at 50% 18%,rgba(217,119,6,.24),#140f0c 72%)';
+    el.innerHTML = `<svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"><g opacity=".07" fill="#facc15"><circle cx="600" cy="360" r="240"/><circle cx="535" cy="295" r="24" fill="#140f0c"/><circle cx="665" cy="295" r="24" fill="#140f0c"/><circle cx="535" cy="425" r="24" fill="#140f0c"/><circle cx="665" cy="425" r="24" fill="#140f0c"/></g><g fill="#0c0806"><rect x="298" y="0" width="4" height="90"/><path d="M265 90L335 90L350 125L250 125Z"/><rect x="598" y="0" width="4" height="70"/><path d="M565 70L635 70L650 105L550 105Z"/><rect x="898" y="0" width="4" height="90"/><path d="M865 90L935 90L950 125L850 125Z"/></g><g fill="#fbbf24" opacity=".15"><polygon points="250,125 350,125 460,550 140,550"/><polygon points="550,105 650,105 780,550 420,550"/><polygon points="850,125 950,125 1060,550 740,550"/></g><g fill="#0b0806" opacity=".88"><rect x="0" y="130" width="170" height="570"/><circle cx="65" cy="430" r="18"/><path d="M40 540L48 455L82 455L92 540Z"/><rect x="980" y="120" width="220" height="580"/><rect x="0" y="570" width="1200" height="130"/></g></svg>`;
+  } else if (scene === 'stage0') {
+    el.style.background = 'linear-gradient(180deg,#2a1812,#432215 48%,#140c0a)';
+    el.innerHTML = `<svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"><circle cx="930" cy="190" r="110" fill="#f59e0b" opacity=".14"/><g fill="#0c0806" opacity=".88"><rect x="0" y="210" width="190" height="490"/><rect x="1000" y="180" width="200" height="520"/><rect x="210" y="40" width="22" height="660"/><path d="M0 95Q450 185 1200 85" stroke="#0c0806" stroke-width="4" fill="none"/><rect x="40" y="420" width="1120" height="12"/><path d="M120 432h40l25 88-20 10-10-50v90h-30v-90l-10 50-20-10zM840 432h50l30 103-25 10-10-57v107h-40v-107l-10 57-25-10z"/><rect x="0" y="610" width="1200" height="90"/></g></svg>`;
+  } else if (scene === 'stage1') {
+    el.style.background = 'linear-gradient(180deg,#0b1628,#162a45 55%,#09101a)';
+    el.innerHTML = `<svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"><circle cx="220" cy="140" r="48" fill="#bae6fd" opacity=".16"/><g fill="#060b14" opacity=".88"><path d="M110 520L150 180H185L215 520Z"/><rect x="80" y="190" width="230" height="16"/><path d="M940 520L970 150H1005L1035 520Z"/><rect x="860" y="165" width="250" height="16"/><path d="M360 470H840L800 540H390Z"/><rect x="440" y="425" width="90" height="45"/><rect x="540" y="410" width="110" height="60"/><rect x="0" y="540" width="1200" height="160"/></g></svg>`;
+  } else if (scene === 'stage2') {
+    el.style.background = 'linear-gradient(180deg,#1f1224,#31192c 52%,#120b14)';
+    el.innerHTML = `<svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"><circle cx="165" cy="285" r="78" stroke="#f472b6" stroke-width="14" fill="none" opacity=".18"/><g fill="#0c070e" opacity=".9"><circle cx="165" cy="285" r="64" stroke="#0c070e" stroke-width="14" fill="none"/><rect x="158" y="348" width="14" height="170"/><path d="M165 510L95 690M165 510V690M165 510L235 690" stroke="#0c070e" stroke-width="12"/><rect x="300" y="70" width="220" height="70" rx="8"/><rect x="720" y="85" width="230" height="68" rx="8"/><rect x="0" y="590" width="1200" height="110"/></g></svg>`;
+  } else {
+    el.style.background = 'linear-gradient(180deg,#1b1128,#2e183b 50%,#0f0a17)';
+    el.innerHTML = `<svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"><g opacity=".16"><polygon points="150,0 260,0 760,700 480,700" fill="#fde047"/><polygon points="940,0 1050,0 720,700 440,700" fill="#f472b6"/></g><g fill="#08050d" opacity=".92"><path d="M80 700V200Q600 40 1120 200V700H1060V230Q600 95 140 230V700Z"/><circle cx="150" cy="610" r="24"/><circle cx="260" cy="620" r="20"/><circle cx="940" cy="620" r="20"/><circle cx="1050" cy="610" r="24"/><rect x="0" y="645" width="1200" height="55"/></g></svg>`;
+  }
+}
 
-        const res = await fetch(
-          "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime",
-          {
-            method: "POST",
-            headers: {
-              Authorization: "Bearer " + accessToken,
-              "Content-Type": `multipart/related; boundary=${boundary}`,
-            },
-            body,
-          }
-        );
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || res.statusText);
-        setStatus("테스트 파일 저장 완료: " + data.name, "ok");
-        log(data);
-      } catch (err) {
-        setStatus("파일 저장 오류", "err");
-        log(err.message);
-      }
+let sfxEnabled = true, audioCtx = null;
+function playSfx(type) {
+  if (!sfxEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    if (type==='move'){o.type='triangle';o.frequency.setValueAtTime(320,now);o.frequency.exponentialRampToValueAtTime(480,now+.06);g.gain.setValueAtTime(.08,now);g.gain.exponentialRampToValueAtTime(.001,now+.07);o.start(now);o.stop(now+.07);}
+    else if(type==='hit'){o.type='square';o.frequency.setValueAtTime(180,now);o.frequency.exponentialRampToValueAtTime(70,now+.12);g.gain.setValueAtTime(.11,now);g.gain.exponentialRampToValueAtTime(.001,now+.13);o.start(now);o.stop(now+.13);}
+    else if(type==='crit'){o.type='sawtooth';o.frequency.setValueAtTime(280,now);o.frequency.setValueAtTime(520,now+.05);g.gain.setValueAtTime(.13,now);g.gain.exponentialRampToValueAtTime(.001,now+.2);o.start(now);o.stop(now+.2);}
+    else if(type==='heal'){o.type='sine';o.frequency.setValueAtTime(523,now);o.frequency.setValueAtTime(659,now+.07);o.frequency.setValueAtTime(784,now+.14);g.gain.setValueAtTime(.1,now);g.gain.exponentialRampToValueAtTime(.001,now+.24);o.start(now);o.stop(now+.24);}
+    else if(type==='win'){o.type='triangle';[523,659,784,1046].forEach((f,i)=>o.frequency.setValueAtTime(f,now+i*.09));g.gain.setValueAtTime(.12,now);g.gain.exponentialRampToValueAtTime(.001,now+.42);o.start(now);o.stop(now+.42);}
+  } catch {}
+}
+document.getElementById('btn-sfx').onclick = (e) => { sfxEnabled = !sfxEnabled; e.target.textContent = sfxEnabled ? '🔊 효과음 ON' : '🔇 효과음 OFF'; };
+
+const PAL = { '.':null,'K':'#181412','W':'#f8fafc','Y':'#facc15','O':'#d97706','B':'#92400e','G':'#94a3b8','D':'#475569','P':'#f472b6','L':'#bae6fd','R':'#ef4444','C':'#22c55e','V':'#a855f7','S':'#38bdf8' };
+const SPRITES = {
+  brass:['....KKKK....','..KKYYYYKK..','.KYYWWWWYYK.','.KYWOKKOWYK.','KYWOKYYKOWYK','KYWKKKKKKWYK','KYWOKYYKOWYK','.KYWOKKOWYK.','.KYYOOOOYYK.','..KKYYYYKK..','...KRRRRK...','..KRRRRRRK..'],
+  pearl:['....KKKK....','..KKLLLLKK..','.KLLWWWWLLK.','.KLWPKKPWLK.','KLWPKLLKPWLK','KLWLLLLLLWLK','KLWPKLLKPWLK','.KLWPKKPWLK.','.KLLPPPPLLK.','..KKLLLLKK..','..KPPPPPPK..','...KKKKKK...'],
+  horn:['.....KK.....','....KBBK....','...KBWWBK...','...KBBBBK...','..KBOOOOBK..','..KBKKKKBK..','..KBOOOOBK..','..KBBBBBBK..','...KBBBBK...','...KBKKBK...','..KBB..BBK..','..KK....KK..'],
+  smile:['....KKKK....','..KKYYYYKK..','.KYYYYYYYYK.','KYYKKYYKKYYK','KYYKKYYKKYYK','KYYYYYYYYYYK','KYYKYYYYKYYK','KYYYKKKKYYYK','.KYYYYYYYYK.','..KKYYYYKK..','...KSSSSK...','..KSS..SSK..'],
+  snap:['....KKKK....','..KKGGGGKK..','.KGGWWWWGGK.','KGWKKKKKKWGK','KGWKSSSSKWGK','KGWKSSSSKWGK','KGWKKKKKKWGK','.KGGWWWWGGK.','..KKGGGGKK..','...KCCCCK...','..KCC..CCK..','..KK....KK..'],
+  velcro:['...KKKKKK...','..KVVVVVVK..','.KVKKKKKKVK.','.KVKWWWWKVK.','.KVKRRRRKVK.','.KVKKKKKKVK.','.KVVVVVVVVK.','.KVVKKKKVVK.','..KVKKKKVK..','..KVVVVVVK..','...KK..KK...','..KK....KK..'],
+  emperor:['..KY.KY.KY..','..KYYYYYYK..','.KYYWWWWYYK.','KYWWRKKRWYYK','KYWRYKKYRYYK','KYWYYYYYYWYK','KYWRYYYYRWYK','.KYYRRRRYYK.','.KRRRRRRRRK.','..KRRRRRRK..','..KYY..YYK..','..KK....KK..'],
+  brooch:['....KKKK....','..KKPPPPKK..','.KPPWWWWPPK.','KPWWLLLLWWPK','KPWLWWWWLWPK','KPWLWLLWLWPK','KPWLWWWWLWPK','KPWWLLLLWWPK','.KPPWWWWPPK.','..KKPPPPKK..','..KSSSSSSK..','...KKKKKK...'],
+  bug:['............','..KK....KK..','...K.KK.K...','..KCCCCCCK..','.KCCWKKWCCK.','KCCCCCCCCCCK','KCCCKKKKCCCK','.KCCCCCCCCK.','.K.K.KK.K.K.','K..K....K..K','............','............'],
+  zipper:['...KKKKKK...','..KGGGGGGK..','..KGKKKKGK..','..KGKDDKGK..','..KGGGGGGK..','...KKDDKK...','..KDDDDDDK..','..KDRKKRDK..','..KDDDDDDK..','...KGGGGK...','..KGG..GGK..','..KK....KK..'],
+  needle:['.....KK.....','....KWWK....','....KWWK....','....KGGK....','....KGGK....','....KGGK....','....KDDK....','....KDDK....','....KDDK....','....KRRK....','.....KK.....','.....K......'],
+  scissors:['.KKK....KKK.','KRRRK..KRRRK','KR.RK..KR.RK','KRRRK..KRRRK','.KKK.KK.KKK.','....KGGK....','...KGGGGK...','..KGG..GGK..','..KG....GK..','.KWW....WWK.','.KWK....KWK.','.KK......KK.'],
+  glue:['...KKKKKK...','..KPPPPPPK..','.KPVVVVVVPK.','KPVWWKKWWVPK','KPVWKRRKWVPK','KPVVVVVVVVPK','.KPVKKKKVPK.','.KPPPPPPPPK.','..KVVVVVVK..','..KVV..VVK..','..KK....KK..','............'],
+  merchant:['...KKKKKK...','..KOOOOOOK..','.KOOOOOOOOOK','..KWWWWWWK..','..KWKWWKWK..','..KWWWWWWK..','..KBBBBBBK..','.KBBBBBBBBK.','.KBOOOOOOBK.','..KBBBBBBK..','..KK....KK..','............'],
+  guest_mz:['...KKKKKK...','..KSSSSSSK..','.KSSSSSSSSK.','..KWWWWWWK..','..KWKWWKWK..','..KWWWWWWK..','..KPPPPPPK..','.KPPPPPPPPK.','.KPPWWWWPPK.','..KPPPPPPK..','..KK....KK..','............'],
+  guest_tr:['...KKKKKK...','..KYYYYYYK..','.KYYWWWWYYK.','..KWWWWWWK..','..KWKWWKWK..','..KWWWWWWK..','..KCCCCCCK..','.KCCCCCCCCK.','.KCCYYYYCCK.','..KCCCCCCK..','..KK....KK..','............']
+};
+function renderSpriteSVG(key, size=42) {
+  const rows = SPRITES[key] || SPRITES.brass; let rects = '';
+  for (let y=0; y<rows.length; y++) for (let x=0; x<rows[y].length; x++) {
+    const c = PAL[rows[y][x]]; if (c) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`;
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 12 12" shape-rendering="crispEdges">${rects}</svg>`;
+}
+
+const THREADS = [
+  { id:'t_white', name:'흰 면실 (기본)', price:0, atk:0, mp:0, crit:0, desc:'무난한 기본 실' },
+  { id:'t_red', name:'빨간 면실', price:60, atk:3, mp:0, crit:5, desc:'공격 +3, 치명 +5%' },
+  { id:'t_fish', name:'투명 낚싯줄', price:110, atk:2, mp:0, crit:25, desc:'공격 +2, 치명 +25%' },
+  { id:'t_gold', name:'황금 비단실', price:160, atk:5, mp:15, crit:10, desc:'공격 +5, 최대MP +15, 치명 +10%' }
+];
+const FABRICS = [
+  { id:'f_cotton', name:'광목 천 (기본)', price:0, hp:0, def:0, mov:0, desc:'가벼운 기본 원단' },
+  { id:'f_denim', name:'구제 데님', price:70, hp:16, def:2, mov:0, desc:'HP +16, 방어 +2' },
+  { id:'f_silk', name:'보세 실크', price:120, hp:6, def:0, mov:1, desc:'HP +6, 이동력 +1' },
+  { id:'f_quilt', name:'두툼 누빔솜', price:170, hp:28, def:3, mov:0, desc:'HP +28, 방어 +3' }
+];
+const HERO_TEMPLATES = [
+  { id:'brass', sprite:'brass', name:'황동 선장', role:'탱커 / 선봉', lore:'국제시장 구제 군복에서 태어난 노련한 지휘관.', hp:62, mp:30, atk:14, def:6, mov:3, minR:1, maxR:1, skillName:'철갑 호령', skillCost:15, skillType:'enemy_buff', skillMinR:1, skillMaxR:1, skillDesc:'1.45배 피해 + 자신 방어력 +3 (2턴)', unlocked:true },
+  { id:'pearl', sprite:'pearl', name:'자개 아씨', role:'책사 / 힐러', lore:'영롱한 무지갯빛 광택! 20대 손님들 원픽 인스타 단추.', hp:44, mp:40, atk:11, def:3, mov:3, minR:1, maxR:2, skillName:'진주빛 수선', skillCost:15, skillType:'ally_heal', skillMinR:0, skillMaxR:3, skillDesc:'아군 HP +26 회복 및 공격 +2 (2턴)', unlocked:true },
+  { id:'horn', sprite:'horn', name:'소뿔 도사', role:'맹장 / 파괴자', lore:'빈티지 더플코트 장인. "요즘 애들 코트엔 내가 국룰이지!"', hp:52, mp:30, atk:17, def:4, mov:3, minR:1, maxR:1, skillName:'토글 파쇄', skillCost:15, skillType:'enemy_pierce', skillMinR:1, skillMaxR:2, skillDesc:'방어 무시 1.35배 원거리 강타', unlocked:true },
+  { id:'smile', sprite:'smile', name:'스마일 톡', role:'닌자 / 유격', lore:'Y2K 키링·니트 커스텀 1순위! 톡톡 튀는 인싸 단추.', hp:44, mp:30, atk:13, def:3, mov:4, minR:1, maxR:2, skillName:'더블 스티치', skillCost:15, skillType:'enemy_double', skillMinR:1, skillMaxR:2, skillDesc:'0.85배 2연속 공격 (치명타 높음)', unlocked:true },
+  { id:'snap', sprite:'snap', name:'똑딱이 궁수', role:'원거리 저격', lore:'아노락 바람막이에서 온 스냅 단추. 장거리 저격수.', hp:42, mp:30, atk:15, def:2, mov:3, minR:2, maxR:3, skillName:'똑딱 저격', skillCost:15, skillType:'enemy_snipe', skillMinR:2, skillMaxR:4, skillDesc:'초장거리 1.5배 정밀 저격', unlocked:false },
+  { id:'velcro', sprite:'velcro', name:'벨크로 닌자', role:'암살 / 디버퍼', lore:'스트릿 카고팬츠 출신. 달라붙어 적의 힘을 빼놓는다.', hp:46, mp:30, atk:14, def:3, mov:5, minR:1, maxR:1, skillName:'접착 봉인', skillCost:15, skillType:'enemy_weaken', skillMinR:1, skillMaxR:2, skillDesc:'1.3배 피해 + 적 공격력 -4 (2턴)', unlocked:false },
+  { id:'emperor', sprite:'emperor', name:'금장 황제', role:'지휘 / 광역버프', lore:'명품 블레이저 출신. 걸어 다니는 럭셔리 오라.', hp:66, mp:35, atk:15, def:5, mov:3, minR:1, maxR:2, skillName:'황제 위엄', skillCost:15, skillType:'enemy_aura', skillMinR:1, skillMaxR:2, skillDesc:'1.25배 피해 + 주변 2칸 아군 공격 +3', unlocked:false },
+  { id:'brooch', sprite:'brooch', name:'진주 무희', role:'지원 / 재행동', lore:'부산 여행 기념 브로치 단추. 춤으로 동료에게 턴을 선사!', hp:40, mp:45, atk:10, def:2, mov:4, minR:1, maxR:2, skillName:'실크 왈츠', skillCost:20, skillType:'ally_dance', skillMinR:1, skillMaxR:2, skillDesc:'행동 마친 아군 재행동 + HP 10 회복', unlocked:false }
+];
+const ENEMY_CODEX = [
+  { id:'bug', sprite:'bug', name:'좀벌레 군단', lore:'빈티지 옷 더미를 노리는 불청객. 릴스 찍기 전에 퇴치 필수!' },
+  { id:'zipper', sprite:'zipper', name:'녹슨 자크 무리', lore:'요즘 옷은 전부 지퍼라며 단추 가게 앞을 기웃거리는 라이벌.' },
+  { id:'needle', sprite:'needle', name:'보부상 쇠바늘', lore:'날카로운 바늘로 아군의 동선을 견제하는 까칠한 용병.' },
+  { id:'scissors', sprite:'scissors', name:'무쇠 대왕가위', lore:'촬영 카메라 앞을 막아서며 4평 가게 간판을 노리는 보스.' },
+  { id:'glue', sprite:'glue', name:'패스트 본드 괴물', lore:'단추를 바느질 대신 본드로 대충 붙여버리는 패스트패션의 화신!' }
+];
+const SNS_REVIEWS = [
+  '⭐ 4.9 "입구 좁아서 지나칠 뻔했는데 안엔 단추 우주;; 보물창고 그 자체"',
+  '⭐ 5.0 "구제 골목서 건진 자켓에 자개단추 달았더니 퀄리티 미쳤음🔥 #국제시장"',
+  '⭐ 5.0 "OMG! Best hidden retro spot in Busan! Bought 5 cute button keyrings!"',
+  '⭐ 5.0 "유튜브 보고 성지순례 왔어요~ 사장님 센스 대박, 웨이팅 전 필수코스"',
+  '⭐ 5.0 "비프광장 런웨이까지 접수한 국제시장 4평 단추 성지! 완전 레전드👑"'
+];
+const STAGES = [
+  {
+    id:0, name:'1장. 구제 골목 OOTD 좀벌레 소동', reward:100,
+    customer:'20대 빈티지러 지민: "사장님! 구제 골목서 득템한 청자켓인데 좀벌레가 붙었어요!"',
+    map:['........','..#..+..','....=...','...=....','..+.#...','........'], spawns:[[0,1],[0,2],[0,3],[0,4]],
+    intro:[
+      { sprite:'guest_mz', speaker:'지민 (24세, 빈티지 러버)', text:'사장님! 구제 골목에서 90년대 레어 데님 자켓 건졌는데, 좀벌레들이 실밥을 뜯고 있어요! 오늘 인스타 OOTD 찍어야 하는데!' },
+      { sprite:'smile', speaker:'스마일 톡', text:'오! 90년대 빈티지?! 그거 우리 Y2K 감성이랑 찰떡이잖아요! 벌레 놈들 혼내줍시다!' },
+      { sprite:'brass', speaker:'황동 선장', text:'좋아! 4평 가게의 첫 고객님이다! 단추 소대, 릴스 촬영 전에 벌레 떼를 쓸어버리자!' }
+    ],
+    outro:[
+      { sprite:'guest_mz', speaker:'지민 (24세, 빈티지 러버)', text:'와 대박! 빈티지 황동 단추 달아주시니까 자켓이 완전 명품 됐어요! 태그 달아서 바로 인스타 올릴게요~!' },
+      { sprite:'pearl', speaker:'자개 아씨', text:'호호, 요즘 젊은 친구들은 표현도 시원시원하네. 첫 리뷰가 아주 훈훈하겠어요.' }
+    ],
+    enemies:[
+      { sprite:'bug', name:'좀벌레 정찰병', x:5, y:1, hp:32, atk:11, def:2, mov:3, minR:1, maxR:1, drop:10 },
+      { sprite:'bug', name:'좀벌레 정찰병', x:5, y:4, hp:32, atk:11, def:2, mov:3, minR:1, maxR:1, drop:10 },
+      { sprite:'bug', name:'실밥 먹보', x:6, y:2, hp:42, atk:13, def:3, mov:2, minR:1, maxR:2, drop:15 },
+      { sprite:'bug', name:'좀벌레 대장', x:7, y:3, hp:56, atk:14, def:4, mov:3, minR:1, maxR:1, drop:20 }
+    ]
+  },
+  {
+    id:1, name:'2장. 관광객 케빈과 녹슨 자크 군단', reward:150,
+    customer:'관광객 케빈: "OMG! 부산 빈티지 코트 단추 찾으러 왔는데 지퍼들이 막아요!"',
+    map:['....#...','.=..+...','...#..=.','.=..#...','...+..=.','...#....'], spawns:[[0,1],[0,2],[0,3],[0,4]],
+    intro:[
+      { sprite:'guest_tr', speaker:'케빈 (미국인 관광객)', text:'Excuse me! 입구가 너무 좁아서 몰랐는데 안쪽이 완전 해리포터 가게 같아요! 제 코트 단추 좀 맞춰주실 수 있나요?' },
+      { sprite:'zipper', speaker:'자크 중장갑', text:'끼긱... 글로벌 관광객까지 단추 가게에 홀리다니! 앞으론 간편한 지퍼의 시대다!' },
+      { sprite:'horn', speaker:'소뿔 도사', text:'어허! 부산까지 와서 K-단추의 묵직한 멋을 찾으시는 손님 앞을 막다니, 버르장머리를 고쳐주마!' }
+    ],
+    outro:[
+      { sprite:'guest_tr', speaker:'케빈 (미국인 관광객)', text:'Amazing!! 친구들 선물용으로 단추 키링 5개 더 살게요! 부산 여행 넘버원 히든 스팟!' },
+      { sprite:'merchant', speaker:'단추 가게 사장', text:'하하, 이제 외국 여행 책자에도 우리 4평 단추 가게가 실리겠구먼!' }
+    ],
+    enemies:[
+      { sprite:'zipper', name:'녹슨 지퍼병', x:5, y:0, hp:45, atk:14, def:4, mov:3, minR:1, maxR:1, drop:15 },
+      { sprite:'zipper', name:'녹슨 지퍼병', x:5, y:5, hp:45, atk:14, def:4, mov:3, minR:1, maxR:1, drop:15 },
+      { sprite:'needle', name:'엉킨 실 포수', x:6, y:2, hp:38, atk:14, def:2, mov:2, minR:1, maxR:3, drop:15 },
+      { sprite:'zipper', name:'자크 중장갑', x:7, y:3, hp:70, atk:16, def:5, mov:2, minR:1, maxR:1, drop:25 }
+    ]
+  },
+  {
+    id:2, name:'3장. 브이로그 성지 & 대왕 재단가위', reward:220,
+    customer:'패션 유튜버 수빈: "구독자님들! 여기가 국제시장 찐 성지인데 어?! 가위가?!"',
+    map:['..+..#..','.=....=.','...##...','...##...','.=....=.','..#..+..'], spawns:[[0,0],[0,2],[0,3],[0,5]],
+    intro:[
+      { sprite:'guest_mz', speaker:'수빈 (구독자 10만 유튜버)', text:'여러분~ 여기가 바로 요즘 20대 성지순례 코스, 4평짜리 비밀 단추 샵인데요! 어머, 저 거대한 가위는 뭐예요?!' },
+      { sprite:'scissors', speaker:'무쇠 대왕가위', text:'싹둑싹둑! 요즘 SNS에서 단추 가게만 뜬다고?! 이 좁은 가게 간판부터 잘라버리겠다!' },
+      { sprite:'brass', speaker:'황동 선장', text:'카메라 켜져 있다! 전원 각 잡어! 합체 게이지 모아서 「완벽한 한 벌」로 대역전극을 찍어주자!' }
+    ],
+    outro:[
+      { sprite:'guest_mz', speaker:'수빈 (구독자 10만 유튜버)', text:'미쳤다... 방금 단추들 합체 액션 썸네일 각 제대로 나왔어요! 오늘 영상 100만 뷰 예약입니다!!' },
+      { sprite:'smile', speaker:'스마일 톡', text:'에헴! 제 얼굴 클로즈업 잘 잡혔죠?! 이제 길고 좁은 가게 앞에 줄 서겠네~' }
+    ],
+    enemies:[
+      { sprite:'needle', name:'보부상 쇠바늘', x:5, y:1, hp:46, atk:14, def:3, mov:4, minR:1, maxR:2, drop:15 },
+      { sprite:'needle', name:'보부상 쇠바늘', x:5, y:4, hp:46, atk:14, def:3, mov:4, minR:1, maxR:2, drop:15 },
+      { sprite:'zipper', name:'녹슨 골무병', x:6, y:2, hp:62, atk:15, def:6, mov:2, minR:1, maxR:1, drop:20 },
+      { sprite:'scissors', name:'무쇠 대왕가위', x:7, y:3, hp:92, atk:18, def:5, mov:3, minR:1, maxR:2, drop:40 }
+    ]
+  },
+  {
+    id:3, name:'4장(스페셜). 비프광장 런웨이 대결전', reward:300,
+    customer:'부산 패션위크 디렉터: "4평 단추 샵과 콜라보 런웨이를 열고 싶습니다!"',
+    map:['..+..=..','.#....#.','...==...','...==...','.#....#.','..=..+..'], spawns:[[0,0],[0,2],[0,3],[0,5]],
+    intro:[
+      { sprite:'merchant', speaker:'단추 가게 사장', text:'세상에! 비프광장 야외 팝업 런웨이 메인 무대에 우리 4평 단추 가게가 초청받았구먼!' },
+      { sprite:'glue', speaker:'패스트 본드 괴물', text:'끈적끈적... 정성 들인 단추 바느질은 느려 터졌어! 본드로 1초 만에 대충 붙여버릴 테다!' },
+      { sprite:'pearl', speaker:'자개 아씨', text:'세월과 손맛이 담긴 진짜 단추의 가치를 본드 따위가 알 리가 없죠. 최고의 런웨이를 열어봐요!' }
+    ],
+    outro:[
+      { sprite:'guest_tr', speaker:'관객들 & 관광객 일동', text:'브라보!! 와아아! 부산 국제시장 4평 단추 샵 최고다!! 사진 찍어주세요!!' },
+      { sprite:'brass', speaker:'황동 선장', text:'작지만 깊은 4평의 기적! 오늘도 우리의 단추 신화는 계속된다!' }
+    ],
+    enemies:[
+      { sprite:'needle', name:'초고속 미싱바늘', x:5, y:1, hp:52, atk:15, def:3, mov:4, minR:1, maxR:2, drop:20 },
+      { sprite:'zipper', name:'불량 지퍼장', x:5, y:4, hp:65, atk:16, def:5, mov:3, minR:1, maxR:1, drop:25 },
+      { sprite:'scissors', name:'쌍둥이 가위', x:6, y:2, hp:72, atk:17, def:4, mov:3, minR:1, maxR:2, drop:30 },
+      { sprite:'glue', name:'패스트 본드 괴물', x:7, y:3, hp:112, atk:19, def:6, mov:3, minR:1, maxR:2, drop:50 }
+    ]
+  }
+];
+
+function createDefaultState() {
+  return {
+    gold:150, unlockedStage:0, clearedStages:[], selectedStage:0, selectedHeroId:'brass',
+    ownedItems:['t_white','f_cotton'], party:['brass','pearl','horn','smile'],
+    heroes:HERO_TEMPLATES.map(h => ({ ...h, star:1, thread:'t_white', fabric:'f_cotton' })), seenEnemies:[]
+  };
+}
+let state = loadState(), battle = null, codexTab = 'ally';
+function saveState() { localStorage.setItem('gukje_button_srpg_v26', JSON.stringify(state)); }
+function loadState() {
+  try {
+    const raw = localStorage.getItem('gukje_button_srpg_v26') || localStorage.getItem('gukje_button_srpg_v25') || localStorage.getItem('gukje_button_srpg_v24');
+    if (!raw) return createDefaultState();
+    const p = JSON.parse(raw); return p.heroes ? p : createDefaultState();
+  } catch { return createDefaultState(); }
+}
+function calcHeroStats(hero) {
+  const t = THREADS.find(x => x.id === hero.thread) || THREADS[0];
+  const f = FABRICS.find(x => x.id === hero.fabric) || FABRICS[0];
+  const b = hero.star - 1;
+  return { maxHp:hero.hp+f.hp+b*6, maxMp:hero.mp+t.mp, atk:hero.atk+t.atk+b*2, def:hero.def+f.def+b, mov:hero.mov+f.mov, crit:10+t.crit };
+}
+
+function renderHeader() {
+  document.getElementById('gold-display').textContent = state.gold;
+  document.getElementById('clear-display').textContent = state.clearedStages.length;
+  document.getElementById('sns-review').innerHTML = `📱 <b>SNS 후기:</b>&nbsp;${SNS_REVIEWS[Math.min(state.clearedStages.length, SNS_REVIEWS.length - 1)]}`;
+}
+function renderShop() {
+  updateBackground('shop'); renderHeader(); saveState();
+  const sl = document.getElementById('stage-list'); sl.innerHTML = '';
+  STAGES.forEach((st, idx) => {
+    const locked = idx > state.unlockedStage, cleared = state.clearedStages.includes(idx);
+    const d = document.createElement('div');
+    d.className = `stage-card ${state.selectedStage===idx?'selected':''} ${locked?'locked':''}`;
+    d.innerHTML = `<h4>${cleared?'✅ ':locked?'🔒 ':'📌 '}${st.name}</h4><p>보상: 🪙 ${st.reward} + 적 처치 드랍</p>`;
+    if (!locked) d.onclick = () => { state.selectedStage = idx; renderShop(); };
+    sl.appendChild(d);
+  });
+  document.getElementById('stage-quest-box').innerHTML = `<b style="color:var(--gold);">손님 의뢰:</b><br>${STAGES[state.selectedStage].customer}`;
+  document.getElementById('party-summary').innerHTML = `<b>출격 부대 (${state.party.length}/4):</b><br>${state.party.map(id=>state.heroes.find(h=>h.id===id).name).join(', ')}`;
+
+  const ht = document.getElementById('hero-tabs'); ht.innerHTML = '';
+  state.heroes.forEach(h => {
+    const b = document.createElement('button'), inP = state.party.includes(h.id);
+    b.className = `hero-tab ${state.selectedHeroId===h.id?'active':''} ${!h.unlocked?'locked-hero':''}`;
+    b.innerHTML = `${renderSpriteSVG(h.sprite,32)}<div><div style="font-size:12px;"><b>${h.name}</b></div><div style="font-size:10px;color:var(--gold);">${h.unlocked?'★'.repeat(h.star):'미영입'}</div></div>${inP?'<span class="party-badge">출격</span>':''}`;
+    if (h.unlocked) b.onclick = () => { state.selectedHeroId = h.id; renderShop(); };
+    ht.appendChild(b);
+  });
+
+  const h = state.heroes.find(x => x.id === state.selectedHeroId), st = calcHeroStats(h), inP = state.party.includes(h.id);
+  const tb = document.getElementById('btn-toggle-party');
+  tb.textContent = inP ? '편성 제외' : '출격 편성'; tb.className = inP ? 'btn-dark' : 'btn-blue';
+  document.getElementById('hero-detail').innerHTML = `
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:4px;">${renderSpriteSVG(h.sprite,44)}<div><div><b>${h.name}</b> <span style="color:var(--gold);">${'★'.repeat(h.star)}</span> (${h.role})</div><div style="color:var(--muted);font-size:11px;">${h.lore}</div></div></div>
+    <div>❤️ HP: ${st.maxHp} | 💧 MP: ${st.maxMp} | ⚔️ 공격: ${st.atk} | 🛡️ 방어: ${st.def} | 👟 이동: ${st.mov} | 💥 치명: ${st.crit}%</div>
+    <div style="margin-top:3px;color:#93c5fd;">✨ <b>${h.skillName}</b> (MP ${h.skillCost}): ${h.skillDesc}</div>`;
+
+  const selT = document.getElementById('select-thread'); selT.innerHTML = '';
+  THREADS.filter(t=>state.ownedItems.includes(t.id)).forEach(t => {
+    const o = document.createElement('option'); o.value=t.id; o.textContent=`${t.name} (${t.desc})`; if(h.thread===t.id)o.selected=true; selT.appendChild(o);
+  });
+  selT.onchange = () => { h.thread = selT.value; renderShop(); };
+
+  const selF = document.getElementById('select-fabric'); selF.innerHTML = '';
+  FABRICS.filter(f=>state.ownedItems.includes(f.id)).forEach(f => {
+    const o = document.createElement('option'); o.value=f.id; o.textContent=`${f.name} (${f.desc})`; if(h.fabric===f.id)o.selected=true; selF.appendChild(o);
+  });
+  selF.onchange = () => { h.fabric = selF.value; renderShop(); };
+
+  document.getElementById('btn-gacha').disabled = state.gold < 80;
+  const mk = document.getElementById('market-list'); mk.innerHTML = '';
+  [...THREADS,...FABRICS].filter(x=>x.price>0).forEach(item => {
+    const owned = state.ownedItems.includes(item.id), r = document.createElement('div');
+    r.className = 'market-item';
+    r.innerHTML = `<div><div><b>${item.name}</b></div><div style="color:var(--muted);font-size:11px;">${item.desc}</div></div><button class="${owned?'btn-dark':'btn-gold'}" ${owned||state.gold<item.price?'disabled':''}>${owned?'보유중':`🪙 ${item.price}`}</button>`;
+    if (!owned) r.querySelector('button').onclick = () => { if(state.gold>=item.price){state.gold-=item.price;state.ownedItems.push(item.id);playSfx('heal');renderShop();} };
+    mk.appendChild(r);
+  });
+}
+document.getElementById('btn-toggle-party').onclick = () => {
+  const id = state.selectedHeroId, i = state.party.indexOf(id);
+  if (i >= 0) { if (state.party.length <= 1) { alert('최소 1명은 출격해야 합니다!'); return; } state.party.splice(i, 1); }
+  else { if (state.party.length >= 4) { alert('최대 4명까지 편성할 수 있습니다!'); return; } state.party.push(id); }
+  renderShop();
+};
+document.getElementById('btn-gacha').onclick = () => {
+  if (state.gold < 80) return; state.gold -= 80;
+  const locked = state.heroes.filter(h=>!h.unlocked), pool = (locked.length>0&&Math.random()<.7)?locked:state.heroes;
+  const pick = pool[Math.floor(Math.random()*pool.length)], rb = document.getElementById('gacha-result');
+  playSfx('win');
+  if (!pick.unlocked) { pick.unlocked=true; state.selectedHeroId=pick.id; rb.innerHTML=`<span style="color:#4ade80;">🎉 신규 단추 <b>[${pick.name}]</b> 영입!</span>`; }
+  else if (pick.star<5) { pick.star++; state.selectedHeroId=pick.id; rb.innerHTML=`<span style="color:#fde047;">⭐ <b>[${pick.name}]</b> 단련 성공! (${pick.star}성)</span>`; }
+  else { state.gold+=50; rb.innerHTML=`<span style="color:#93c5fd;">[${pick.name}] 최대 단련! 🪙50 환급</span>`; }
+  renderShop();
+};
+
+function renderCodex() {
+  const g = document.getElementById('codex-grid'); g.innerHTML = '';
+  if (codexTab === 'ally') {
+    state.heroes.forEach(h => {
+      const c = document.createElement('div'); c.className = 'codex-card';
+      c.innerHTML = `${renderSpriteSVG(h.sprite,40)}<div><div><b>${h.unlocked?h.name:'??? (미영입)'}</b> ${h.unlocked?`<span style="color:var(--gold);">${'★'.repeat(h.star)}</span>`:''}</div><div style="color:var(--muted);">${h.unlocked?`${h.role} | ${h.lore}`:'빈티지 단추 상자에서 영입 가능합니다.'}</div></div>`;
+      g.appendChild(c);
     });
-  </script>
+  } else {
+    ENEMY_CODEX.forEach(e => {
+      const seen = state.seenEnemies.includes(e.id), c = document.createElement('div'); c.className = 'codex-card';
+      c.innerHTML = `${renderSpriteSVG(e.sprite,40)}<div><div><b>${seen?e.name:'??? (미발견)'}</b></div><div style="color:var(--muted);">${seen?e.lore:'전투에서 마주치면 도감에 등록됩니다.'}</div></div>`;
+      g.appendChild(c);
+    });
+  }
+}
+document.getElementById('btn-codex').onclick = () => { renderCodex(); document.getElementById('codex-modal').classList.remove('hidden'); };
+document.getElementById('codex-tab-ally').onclick = () => { codexTab='ally'; renderCodex(); };
+document.getElementById('codex-tab-enemy').onclick = () => { codexTab='enemy'; renderCodex(); };
+document.getElementById('codex-close').onclick = () => document.getElementById('codex-modal').classList.add('hidden');
+document.getElementById('btn-reset').onclick = () => {
+  if (confirm('모든 진행 데이터와 코인을 초기화할까요?')) {
+    ['gukje_button_srpg_v26','gukje_button_srpg_v25','gukje_button_srpg_v24'].forEach(k=>localStorage.removeItem(k));
+    state = createDefaultState(); renderShop();
+  }
+};
+function playDialogue(lines, onDone, endLabel='출격! ⚔️') {
+  if (!lines || !lines.length) { onDone(); return; }
+  let i = 0; const m = document.getElementById('dialogue-modal');
+  const show = () => {
+    const l = lines[i];
+    document.getElementById('dlg-portrait').innerHTML = renderSpriteSVG(l.sprite,56);
+    document.getElementById('dlg-speaker').textContent = l.speaker;
+    document.getElementById('dlg-text').textContent = l.text;
+    document.getElementById('dlg-next').textContent = (i===lines.length-1) ? endLabel : '다음 ▶';
+  };
+  m.classList.remove('hidden'); show();
+  document.getElementById('dlg-next').onclick = () => { if(++i >= lines.length){m.classList.add('hidden');onDone();} else show(); };
+  document.getElementById('dlg-skip').onclick = () => { m.classList.add('hidden'); onDone(); };
+}
+document.getElementById('btn-deploy').onclick = () => playDialogue(STAGES[state.selectedStage].intro, () => startBattle(state.selectedStage), '출격! ⚔️');
+
+function startBattle(stageIdx) {
+  updateBackground('stage' + stageIdx);
+  const stg = STAGES[stageIdx], units = [];
+  state.party.forEach((hid, i) => {
+    const h = state.heroes.find(x=>x.id===hid), s = calcHeroStats(h), [sx, sy] = stg.spawns[i];
+    units.push({ uid:'ally_'+i, faction:'ally', sprite:h.sprite, name:h.name, x:sx, y:sy, hp:s.maxHp, maxHp:s.maxHp, mp:s.maxMp, maxMp:s.maxMp, atk:s.atk, def:s.def, mov:s.mov, crit:s.crit, minR:h.minR, maxR:h.maxR, skillName:h.skillName, skillCost:h.skillCost, skillType:h.skillType, skillMinR:h.skillMinR, skillMaxR:h.skillMaxR, acted:false, defBuff:0, atkBuff:0, buffTurns:0 });
+  });
+  stg.enemies.forEach((e, i) => {
+    if (!state.seenEnemies.includes(e.sprite)) state.seenEnemies.push(e.sprite);
+    units.push({ uid:'enemy_'+i, faction:'enemy', sprite:e.sprite, name:e.name, x:e.x, y:e.y, hp:e.hp, maxHp:e.hp, mp:0, maxMp:0, atk:e.atk, def:e.def, mov:e.mov, crit:5, minR:e.minR, maxR:e.maxR, drop:e.drop||10, acted:false, defBuff:0, atkBuff:0, buffTurns:0 });
+  });
+  saveState();
+  battle = { stageIdx, map:stg.map, units, turn:1, phase:'PLAYER_SELECT', selectedUid:null, activeEnemyUid:null, prevPos:null, moveTiles:[], targetTiles:[], combo:0 };
+  document.getElementById('corridor-banner').classList.add('hidden');
+  document.getElementById('shop-screen').classList.add('hidden');
+  document.getElementById('battle-screen').classList.remove('hidden');
+  document.getElementById('battle-log').innerHTML = '';
+  document.getElementById('float-layer').innerHTML = '';
+  addLog(`📍 <b>${stg.name}</b> 전투 시작!`);
+  renderBattle();
+}
+function addLog(m) { const b=document.getElementById('battle-log'), d=document.createElement('div'); d.innerHTML=m; b.prepend(d); }
+function spawnFloat(x, y, txt, col) {
+  const el = document.createElement('div'); el.className='float-text';
+  el.style.left=`${((x+.5)/8)*100}%`; el.style.top=`${((y+.25)/6)*100}%`; el.style.color=col; el.textContent=txt;
+  document.getElementById('float-layer').appendChild(el); setTimeout(()=>el.remove(), 860);
+}
+const getTerrain = (x,y) => (y<0||y>=6||x<0||x>=8)?'#':battle.map[y][x];
+const unitAt = (x,y) => battle.units.find(u=>u.hp>0&&u.x===x&&u.y===y);
+const manhattan = (x1,y1,x2,y2) => Math.abs(x1-x2)+Math.abs(y1-y2);
+
+function getMoveTiles(unit) {
+  const dist = Array.from({length:6}, ()=>Array(8).fill(99)), q = [{x:unit.x,y:unit.y,d:0}], res = [];
+  dist[unit.y][unit.x] = 0;
+  while (q.length) {
+    const c = q.shift(), occ = unitAt(c.x, c.y);
+    if (!occ || occ.uid === unit.uid) res.push({x:c.x, y:c.y});
+    if (c.d >= unit.mov) continue;
+    for (const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nx=c.x+dx, ny=c.y+dy;
+      if (nx<0||nx>=8||ny<0||ny>=6||getTerrain(nx,ny)==='#') continue;
+      const bl = unitAt(nx,ny); if (bl && bl.faction!==unit.faction) continue;
+      if (dist[ny][nx] > c.d+1) { dist[ny][nx]=c.d+1; q.push({x:nx,y:ny,d:c.d+1}); }
+    }
+  }
+  return res;
+}
+function getRangeTiles(cx, cy, minR, maxR) {
+  const t = [];
+  for (let y=0; y<6; y++) for (let x=0; x<8; x++) {
+    const d = manhattan(cx,cy,x,y); if (d>=minR && d<=maxR && getTerrain(x,y)!=='#') t.push({x,y});
+  }
+  return t;
+}
+function countValidTargets(u, mode) {
+  if (mode==='attack') return getRangeTiles(u.x,u.y,u.minR,u.maxR).filter(t=>{const x=unitAt(t.x,t.y);return x&&x.faction==='enemy';}).length;
+  return getRangeTiles(u.x,u.y,u.skillMinR,u.skillMaxR).filter(t=>{
+    const x=unitAt(t.x,t.y); if(!x) return false;
+    if(u.skillType==='ally_dance') return x.faction==='ally'&&x.uid!==u.uid;
+    if(u.skillType==='ally_heal') return x.faction==='ally';
+    return x.faction==='enemy';
+  }).length;
+}
+
+function renderBattle() {
+  if (!battle) return; renderHeader();
+  document.getElementById('turn-badge').textContent = `턴 ${battle.turn} - ${battle.phase==='ENEMY_TURN'?'적군 차례':'아군 차례'}`;
+  document.getElementById('combo-fill').style.width = `${battle.combo}%`;
+  document.getElementById('combo-text').textContent = battle.combo;
+  document.getElementById('btn-end-turn').disabled = battle.phase === 'ENEMY_TURN';
+
+  const grid = document.getElementById('battle-grid'); grid.innerHTML = '';
+  const mSet = new Set(battle.moveTiles.map(t=>`${t.x},${t.y}`)), tSet = new Set(battle.targetTiles.map(t=>`${t.x},${t.y}`));
+  for (let y=0; y<6; y++) for (let x=0; x<8; x++) {
+    const tile = document.createElement('div'), ter = getTerrain(x,y), key = `${x},${y}`;
+    tile.className = 'tile' + (ter==='#'?' wall':ter==='+'?' cushion':ter==='='?' fabric':'');
+    if (battle.phase==='PLAYER_MOVE' && mSet.has(key)) tile.classList.add('move-hl');
+    if (battle.phase==='TARGET_ATTACK' && tSet.has(key)) tile.classList.add('atk-hl');
+    if (battle.phase==='TARGET_SKILL' && tSet.has(key)) {
+      const su = battle.units.find(z=>z.uid===battle.selectedUid);
+      tile.classList.add(su.skillType.startsWith('ally_')?'heal-hl':'atk-hl');
+    }
+    if (battle.phase==='TARGET_COMBO' && tSet.has(key)) tile.classList.add('combo-hl');
+    if (ter==='#') tile.innerHTML = '<span class="terrain-badge">📦</span>';
+    if (ter==='+') tile.innerHTML = '<span class="terrain-badge">📍</span>';
+    if (ter==='=') tile.innerHTML = '<span class="terrain-badge">🧻</span>';
+
+    const u = unitAt(x,y);
+    if (u) {
+      const ud = document.createElement('div');
+      ud.className = `unit ${u.faction} ${u.acted?'acted':''} ${battle.selectedUid===u.uid?'selected-unit':''} ${battle.activeEnemyUid===u.uid?'active-enemy':''}`;
+      ud.innerHTML = `${renderSpriteSVG(u.sprite,36)}<div class="hp-mini"><div style="width:${Math.max(0,Math.round(u.hp/u.maxHp*100))}%"></div></div>`;
+      tile.appendChild(ud);
+    }
+    tile.onclick = () => onTileClick(x,y);
+    grid.appendChild(tile);
+  }
+  renderSidePanel();
+}
+
+function renderSidePanel() {
+  const u = battle.units.find(x=>x.uid===battle.selectedUid), info = document.getElementById('unit-info-box'), btns = document.getElementById('action-buttons');
+  btns.innerHTML = '';
+  if (!u) { info.innerHTML = '아군 또는 적 유닛을 클릭하세요.'; return; }
+  const ter = getTerrain(u.x,u.y), terTxt = ter==='+'?'바늘쿠션(HP+8)':ter==='='?'원단더미(방어+2)':'평지';
+  info.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">${renderSpriteSVG(u.sprite,34)}<div><b>${u.name}</b> (${u.faction==='ally'?'아군':'적군'})<br>❤️ ${u.hp}/${u.maxHp} ${u.faction==='ally'?`| 💧 ${u.mp}/${u.maxMp}`:''}</div></div><div>⚔️ ${Math.max(1,u.atk+u.atkBuff)} | 🛡️ ${Math.max(0,u.def+u.defBuff)} | 👟 ${u.mov} | 📏 ${u.minR}~${u.maxR} | ${terTxt}</div>`;
+  if (u.faction!=='ally' || u.acted || battle.phase==='ENEMY_TURN') return;
+
+  if (battle.phase==='PLAYER_MOVE') {
+    const b = document.createElement('button'); b.className='btn-dark'; b.style.gridColumn='span 2'; b.textContent='제자리 행동 ✋';
+    b.onclick = () => { battle.prevPos={x:u.x,y:u.y}; battle.phase='PLAYER_ACTION'; battle.moveTiles=[]; renderBattle(); };
+    btns.appendChild(b);
+  }
+  if (battle.phase==='PLAYER_ACTION') {
+    const ac = countValidTargets(u,'attack'), ab = document.createElement('button');
+    ab.className='btn-red'; ab.textContent=ac>0?`⚔️ 기본 공격 (${ac})`:'⚔️ 공격 (대상 없음)'; ab.disabled=ac===0;
+    ab.onclick = () => { battle.phase='TARGET_ATTACK'; battle.targetTiles=getRangeTiles(u.x,u.y,u.minR,u.maxR); renderBattle(); };
+    btns.appendChild(ab);
+
+    const sc = countValidTargets(u,'skill'), sb = document.createElement('button');
+    sb.className = u.skillType.startsWith('ally_')?'btn-green':'btn-blue';
+    sb.textContent = sc>0?`✨ ${u.skillName} (${u.skillCost})`:`✨ ${u.skillName} (대상 없음)`;
+    sb.disabled = u.mp<u.skillCost || sc===0;
+    sb.onclick = () => { battle.phase='TARGET_SKILL'; battle.targetTiles=getRangeTiles(u.x,u.y,u.skillMinR,u.skillMaxR); renderBattle(); };
+    btns.appendChild(sb);
+
+    if (battle.combo >= 100) {
+      const cb = document.createElement('button'); cb.className='btn-gold'; cb.style.gridColumn='span 2';
+      cb.textContent='🌟 합체기: 완벽한 한 벌! (범위 강타)';
+      cb.onclick = () => { battle.phase='TARGET_COMBO'; battle.targetTiles=getRangeTiles(u.x,u.y,1,3); renderBattle(); };
+      btns.appendChild(cb);
+    }
+    const wb = document.createElement('button'); wb.className='btn-dark'; wb.textContent='대기 완료'; wb.onclick=()=>finishUnitTurn(u); btns.appendChild(wb);
+    const ub = document.createElement('button'); ub.className='btn-dark'; ub.textContent='이동 취소 ↩️';
+    ub.onclick = () => { if(battle.prevPos){u.x=battle.prevPos.x;u.y=battle.prevPos.y;} battle.phase='PLAYER_MOVE'; battle.targetTiles=[]; battle.moveTiles=getMoveTiles(u); renderBattle(); };
+    btns.appendChild(ub);
+  }
+  if (['TARGET_ATTACK','TARGET_SKILL','TARGET_COMBO'].includes(battle.phase)) {
+    const xb = document.createElement('button'); xb.className='btn-dark'; xb.style.gridColumn='span 2'; xb.textContent='↩️ 대상 선택 취소 (행동 메뉴로)';
+    xb.onclick = () => { battle.phase='PLAYER_ACTION'; battle.targetTiles=[]; renderBattle(); };
+    btns.appendChild(xb);
+  }
+}
+
+function onTileClick(x, y) {
+  if (!battle || battle.phase==='ENEMY_TURN') return;
+  const clicked = unitAt(x,y), sel = battle.units.find(u=>u.uid===battle.selectedUid);
+  if (battle.phase==='PLAYER_SELECT') {
+    if (clicked) { battle.selectedUid=clicked.uid; if(clicked.faction==='ally'&&!clicked.acted){battle.phase='PLAYER_MOVE';battle.moveTiles=getMoveTiles(clicked);} renderBattle(); }
+    return;
+  }
+  if (battle.phase==='PLAYER_MOVE') {
+    if (battle.moveTiles.some(t=>t.x===x&&t.y===y)) {
+      playSfx('move'); battle.prevPos={x:sel.x,y:sel.y}; sel.x=x; sel.y=y; battle.moveTiles=[]; battle.phase='PLAYER_ACTION'; renderBattle();
+    } else if (clicked && clicked.faction==='ally' && !clicked.acted) {
+      battle.selectedUid=clicked.uid; battle.moveTiles=getMoveTiles(clicked); renderBattle();
+    } else { battle.phase='PLAYER_SELECT'; battle.moveTiles=[]; battle.selectedUid=clicked?clicked.uid:null; renderBattle(); }
+    return;
+  }
+  if (battle.phase==='TARGET_ATTACK') {
+    if (battle.targetTiles.some(t=>t.x===x&&t.y===y) && clicked && clicked.faction==='enemy') {
+      performAttack(sel,clicked,1,false); sel.mp=Math.min(sel.maxMp,sel.mp+5); battle.combo=Math.min(100,battle.combo+25); finishUnitTurn(sel);
+    }
+    return;
+  }
+  if (battle.phase==='TARGET_SKILL') {
+    if (!battle.targetTiles.some(t=>t.x===x&&t.y===y) || !clicked) return;
+    if (sel.skillType==='ally_heal' && clicked.faction==='ally') {
+      sel.mp-=sel.skillCost; clicked.hp=Math.min(clicked.maxHp,clicked.hp+26); clicked.atkBuff=2; clicked.buffTurns=2;
+      playSfx('heal'); spawnFloat(clicked.x,clicked.y,'+26 HP','#4ade80'); addLog(`💚 <b>${sel.name}</b>의 [${sel.skillName}]! ${clicked.name} HP+26`);
+      battle.combo=Math.min(100,battle.combo+30); finishUnitTurn(sel);
+    } else if (sel.skillType==='ally_dance' && clicked.faction==='ally' && clicked.uid!==sel.uid) {
+      sel.mp-=sel.skillCost; clicked.hp=Math.min(clicked.maxHp,clicked.hp+10); playSfx('heal'); spawnFloat(clicked.x,clicked.y,'재행동!','#fde047');
+      if(clicked.acted){clicked.acted=false;addLog(`💃 <b>${sel.name}</b> [실크 왈츠]! ${clicked.name} 재행동!`);}
+      else{clicked.atkBuff=2;clicked.buffTurns=2;addLog(`💃 <b>${sel.name}</b> [실크 왈츠]! ${clicked.name} HP+10 & 공격+2`);}
+      battle.combo=Math.min(100,battle.combo+30); finishUnitTurn(sel);
+    } else if (!sel.skillType.startsWith('ally_') && clicked.faction==='enemy') {
+      sel.mp-=sel.skillCost;
+      if(sel.skillType==='enemy_buff'){performAttack(sel,clicked,1.45,false);sel.defBuff=3;sel.buffTurns=2;spawnFloat(sel.x,sel.y,'방어+3','#60a5fa');}
+      else if(sel.skillType==='enemy_pierce') performAttack(sel,clicked,1.35,true);
+      else if(sel.skillType==='enemy_double'){performAttack(sel,clicked,.85,false,15);if(clicked.hp>0)performAttack(sel,clicked,.85,false,15);}
+      else if(sel.skillType==='enemy_snipe') performAttack(sel,clicked,1.5,false,20);
+      else if(sel.skillType==='enemy_weaken'){performAttack(sel,clicked,1.3,false);if(clicked.hp>0){clicked.atkBuff=-4;clicked.buffTurns=2;spawnFloat(clicked.x,clicked.y,'공격↓','#c084fc');}}
+      else if(sel.skillType==='enemy_aura'){
+        performAttack(sel,clicked,1.25,false);
+        battle.units.forEach(a=>{if(a.faction==='ally'&&a.hp>0&&manhattan(sel.x,sel.y,a.x,a.y)<=2){a.atkBuff=3;a.buffTurns=2;spawnFloat(a.x,a.y,'공격+3','#fde047');}});
+      }
+      battle.combo=Math.min(100,battle.combo+30); finishUnitTurn(sel);
+    }
+    return;
+  }
+  if (battle.phase==='TARGET_COMBO') {
+    if (!battle.targetTiles.some(t=>t.x===x&&t.y===y)) return;
+    battle.combo=0; playSfx('win'); addLog(`🌟 <b>합체기 「완벽한 한 벌」 발동!</b>`);
+    battle.units.forEach(u=>{
+      if(u.hp>0&&u.faction==='enemy'&&Math.abs(u.x-x)<=1&&Math.abs(u.y-y)<=1) performAttack(sel,u,1.8,true);
+      if(u.hp>0&&u.faction==='ally'){u.hp=Math.min(u.maxHp,u.hp+10);spawnFloat(u.x,u.y,'+10 HP','#4ade80');}
+    });
+    finishUnitTurn(sel);
+  }
+}
+
+function performAttack(att, def, mult, ignoreDef, bonusCrit=0) {
+  const terDef = getTerrain(def.x,def.y)==='='?2:0;
+  const effAtk = Math.max(1, att.atk+att.atkBuff), effDef = ignoreDef?0:Math.max(0, def.def+def.defBuff+terDef);
+  let dmg = Math.max(4, Math.round(effAtk*mult)-Math.round(effDef*0.7));
+  const crit = Math.random()*100 < (att.crit+bonusCrit); if(crit) dmg=Math.round(dmg*1.5);
+  def.hp = Math.max(0, def.hp-dmg); playSfx(crit?'crit':'hit');
+  spawnFloat(def.x, def.y, `-${dmg}${crit?' CRIT!':''}`, crit?'#fde047':'#f87171');
+  let kt = '';
+  if (def.hp===0 && def.faction==='enemy') { const dr=def.drop||10; state.gold+=dr; saveState(); kt=` (💀 격파! 🪙+${dr})`; }
+  else if (def.hp===0) kt=' (💀 쓰러짐!)';
+  addLog(`<b>${att.name}</b> → ${def.name} <b style="color:${crit?'#fde047':'#fca5a5'}">${dmg}${crit?' 치명타!':''}</b>${kt}`);
+}
+function finishUnitTurn(u) {
+  u.acted=true; battle.selectedUid=null; battle.prevPos=null; battle.moveTiles=[]; battle.targetTiles=[];
+  if (checkBattleEnd()) return;
+  if (battle.units.some(x=>x.faction==='ally'&&x.hp>0&&!x.acted)) { battle.phase='PLAYER_SELECT'; renderBattle(); }
+  else startEnemyTurn();
+}
+document.getElementById('btn-end-turn').onclick = () => { if(battle && battle.phase!=='ENEMY_TURN') startEnemyTurn(); };
+
+function startEnemyTurn() {
+  battle.phase='ENEMY_TURN'; battle.selectedUid=null; battle.moveTiles=[]; battle.targetTiles=[];
+  addLog(`🔻 <b>적군 차례</b>`); renderBattle();
+  const enemies = battle.units.filter(u=>u.faction==='enemy'&&u.hp>0); let idx=0;
+  function next() {
+    if (!battle || checkBattleEnd()) return;
+    if (idx>=enemies.length) { battle.activeEnemyUid=null; startNextPlayerTurn(); return; }
+    const e = enemies[idx++]; if(e.hp<=0){next();return;} battle.activeEnemyUid=e.uid;
+    if (getTerrain(e.x,e.y)==='+') { e.hp=Math.min(e.maxHp,e.hp+8); spawnFloat(e.x,e.y,'+8 HP','#4ade80'); }
+    const allies = battle.units.filter(u=>u.faction==='ally'&&u.hp>0), reach = getMoveTiles(e);
+    let bestM={x:e.x,y:e.y}, bestT=null, bestS=-9999;
+    for (const t of reach) for (const a of allies) {
+      const d=manhattan(t.x,t.y,a.x,a.y);
+      if (d>=e.minR && d<=e.maxR) { const s=1000-a.hp+(getTerrain(t.x,t.y)==='='?10:0); if(s>bestS){bestS=s;bestM=t;bestT=a;} }
+    }
+    if (!bestT) { let minD=999; for(const t of reach) for(const a of allies){const d=manhattan(t.x,t.y,a.x,a.y);if(d<minD){minD=d;bestM=t;}} }
+    if (e.x!==bestM.x || e.y!==bestM.y) playSfx('move');
+    e.x=bestM.x; e.y=bestM.y; renderBattle();
+    setTimeout(() => { if(bestT&&bestT.hp>0){performAttack(e,bestT,1,false);renderBattle();} if(!checkBattleEnd())setTimeout(next,360); }, 260);
+  }
+  setTimeout(next, 320);
+}
+function startNextPlayerTurn() {
+  battle.turn++; battle.phase='PLAYER_SELECT';
+  battle.units.forEach(u => {
+    if (u.hp<=0) return; u.acted=false;
+    if (u.buffTurns>0 && --u.buffTurns===0) { u.defBuff=0; u.atkBuff=0; }
+    if (u.faction==='ally' && getTerrain(u.x,u.y)==='+') { u.hp=Math.min(u.maxHp,u.hp+8); spawnFloat(u.x,u.y,'+8 HP','#4ade80'); addLog(`📍 <b>${u.name}</b> 바늘쿠션 회복 +8`); }
+  });
+  addLog(`🔷 <b>턴 ${battle.turn}</b> - 아군 차례!`); renderBattle();
+}
+function checkBattleEnd() {
+  const aa = battle.units.some(u=>u.faction==='ally'&&u.hp>0), ea = battle.units.some(u=>u.faction==='enemy'&&u.hp>0);
+  if (!ea) {
+    const st = STAGES[battle.stageIdx]; state.gold += st.reward;
+    if (!state.clearedStages.includes(battle.stageIdx)) state.clearedStages.push(battle.stageIdx);
+    if (battle.stageIdx===state.unlockedStage && state.unlockedStage<STAGES.length-1) state.unlockedStage++;
+    saveState(); playSfx('win');
+    playDialogue(st.outro, () => {
+      document.getElementById('modal-title').textContent='🎉 작전 승리!';
+      document.getElementById('modal-desc').innerHTML=`${st.name} 클리어!<br>승리 보상으로 🪙 <b>${st.reward} 코인</b>을 얻었습니다.<br>가게 SNS 후기가 올라왔어요!`;
+      document.getElementById('result-modal').classList.remove('hidden');
+    }, '결과 보기 ✨');
+    return true;
+  }
+  if (!aa) {
+    document.getElementById('modal-title').textContent='💔 작전 실패...';
+    document.getElementById('modal-desc').innerHTML='단추 무장들이 모두 흩어졌습니다.<br>전투 중 챙긴 코인으로 가게에서 실과 천을 보강해 다시 도전하세요!';
+    document.getElementById('result-modal').classList.remove('hidden');
+    return true;
+  }
+  return false;
+}
+function exitToShop() {
+  battle = null;
+  document.getElementById('result-modal').classList.add('hidden');
+  document.getElementById('battle-screen').classList.add('hidden');
+  document.getElementById('corridor-banner').classList.remove('hidden');
+  document.getElementById('shop-screen').classList.remove('hidden');
+  renderShop();
+}
+document.getElementById('btn-retreat').onclick = exitToShop;
+document.getElementById('modal-ok').onclick = exitToShop;
+renderShop();
+</script>
 </body>
 </html>
